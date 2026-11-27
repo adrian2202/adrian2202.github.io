@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0C0E14">
+<meta property="og:title" content="VoiAI travel plan">
+<meta property="og:description" content="A day plan made with VoiAI. Open it to see every stop on the map.">
+<title>VoiAI plan</title>
+<!--
+  A plan shared from VoiAI, for friends who don't have the app yet.
+  The plan travels in the URL fragment (#v=1&d=<base64url JSON>), which browsers never send to the
+  server. The format is produced by src/utils/planLink.mjs (buildPlanWebLink); the decoder between
+  the plan-decode markers mirrors parsePlanLink and is tested against it in tests/planLink.test.mjs.
+  Plan text is only ever written with textContent; links are built from validated values only.
+-->
+<style>
+  :root { --bg: #0C0E14; --surface: #151824; --surface2: #1B1F2E; --text: #F0EDE8; --muted: #A9A49C; --gold: #D4A843; --gold-ink: #1A1404; --line: #262A3D; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+  main { max-width: 640px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 8px; color: var(--gold); font-weight: 700; letter-spacing: .02em; font-size: 15px; margin-bottom: 18px; }
+  .brand .dot { width: 26px; height: 26px; border-radius: 8px; background: var(--gold); color: var(--gold-ink); display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0; overflow-wrap: anywhere; }
+  .actions { display: grid; gap: 10px; margin: 20px 0 8px; }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 16px; border-radius: 14px; font-weight: 700; font-size: 16px; text-decoration: none; text-align: center; }
+  .btn.primary { background: var(--gold); color: var(--gold-ink); }
+  .btn.secondary { border: 1px solid var(--gold); color: var(--gold); background: transparent; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 8px; text-align: center; }
+  h2 { font-size: 17px; color: var(--gold); margin: 28px 0 10px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  li.stop { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; grid-template-columns: 56px 1fr; gap: 4px 12px; }
+  .time { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .body { min-width: 0; }
+  .name { font-weight: 650; font-size: 16px; overflow-wrap: anywhere; margin: 0; }
+  .cat { display: inline-block; margin-top: 4px; font-size: 12px; color: var(--muted); background: var(--surface2); border-radius: 999px; padding: 2px 10px; }
+  .activity { color: var(--text); opacity: .86; font-size: 14px; margin: 6px 0 0; overflow-wrap: anywhere; }
+  .maps { display: inline-block; margin-top: 8px; color: var(--gold); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .maps:hover, .maps:focus { text-decoration: underline; }
+  .empty { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-top: 8px; }
+  .empty p { margin: 0 0 6px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 32px; text-align: center; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="dot" aria-hidden="true">V</span><span>VoiAI</span></div>
+  <header>
+    <h1 id="title"></h1>
+    <p class="meta" id="meta"></p>
+  </header>
+  <div class="actions">
+    <a class="btn primary" id="open-app" hidden></a>
+    <a class="btn secondary" id="install" href="https://play.google.com/store/apps/details?id=com.voiai.app" rel="noopener noreferrer"></a>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div id="empty" class="empty" hidden><p id="empty-title"></p><p class="meta" id="empty-body"></p></div>
+  <section id="plan"></section>
+  <footer id="privacy"></footer>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  /* plan-decode:start */
+  // Mirrors parsePlanLink in src/utils/planLink.mjs. Keep the constants in step with it.
+  var MAX_STOPS = 50;
+  var MAX_NAME = 80;
+  var MAX_ACTIVITY = 100;
+  var MAX_PAYLOAD = 12000;
+  var MAX_PLAN_DAYS = 7;
+  var CATEGORIES = ['food', 'cafe', 'museum', 'park', 'shopping', 'entertainment', 'other'];
+  var PLACE_ID = /^[A-Za-z0-9_-]{1,200}$/;
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+  function fromBase64Url(text) {
+    var clean = String(text == null ? '' : text).replace(/[^A-Za-z0-9\-_]/g, '');
+    var bytes = [];
+    for (var i = 0; i < clean.length; i += 4) {
+      var chunk = clean.slice(i, i + 4);
+      var n = 0;
+      for (var k = 0; k < chunk.length; k++) n |= B64.indexOf(chunk[k]) << (18 - 6 * k);
+      bytes.push((n >> 16) & 255);
+      if (chunk.length > 2) bytes.push((n >> 8) & 255);
+      if (chunk.length > 3) bytes.push(n & 255);
+    }
+    return new Uint8Array(bytes);
+  }
+
+  // The fragment ("#v=1&d=...") to { plan, data }; plan is null when it holds no usable plan.
+  // data is the payload, returned only when it is strictly base64url (safe to put in a link).
+  function decodePlanFragment(hash) {
+    var none = { plan: null, data: null };
+    var text = String(hash == null ? '' : hash).replace(/^#/, '');
+    if (!text || text.length > MAX_PAYLOAD + 100) return none;
+    var params = new URLSearchParams(text);
+    if (params.get('v') !== '1') return none;
+    var data = params.get('d');
+    if (!data || data.length > MAX_PAYLOAD) return none;
+    var payload;
+    try {
+      payload = JSON.parse(new TextDecoder().decode(fromBase64Url(data)));
+    } catch (e) {
+      return none;
+    }
+    if (!payload || !Array.isArray(payload.s)) return none;
+    var items = [];
+    payload.s.slice(0, MAX_STOPS).forEach(function (stop, index) {
+      var name = stop && typeof stop.n === 'string' ? stop.n.trim().slice(0, MAX_NAME) : '';
+      var time = stop && typeof stop.t === 'string' && /^\d{2}:\d{2}$/.test(stop.t) ? stop.t : null;
+      if (!name || !time) return;
+      var lat = Number(stop.a);
+      var lng = Number(stop.o);
+      var located = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+      var category = CATEGORIES.indexOf(stop.c) >= 0 ? stop.c : 'other';
+      var duration = Number.isFinite(stop.u) ? Math.min(Math.max(Math.round(stop.u), 10), 600) : 60;
+      var activity = typeof stop.ac === 'string' ? stop.ac.trim().slice(0, MAX_ACTIVITY) : '';
+      var item = {
+        time: time,
+        duration: duration,
+        activity: activity,
+        completed: false,
+        place: {
+          id: 'shared_' + index + '_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30),
+          name: name,
+          category: category,
+          emoji: '📍',
+          coordinates: located ? { latitude: lat, longitude: lng } : { latitude: 0, longitude: 0 }
+        }
+      };
+      if (typeof stop.g === 'string' && PLACE_ID.test(stop.g)) item.place.googlePlaceId = stop.g;
+      if (Number.isInteger(stop.y) && stop.y > 1 && stop.y <= MAX_PLAN_DAYS) item.day = stop.y;
+      items.push(item);
+    });
+    if (items.length === 0) return none;
+    var date = typeof payload.da === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.da) ? payload.da : null;
+    return {
+      plan: {
+        title: typeof payload.ti === 'string' ? payload.ti.slice(0, 80) : null,
+        city: typeof payload.ci === 'string' ? payload.ci.slice(0, 60) : null,
+        date: date,
+        items: items
+      },
+      data: /^[A-Za-z0-9_-]+$/.test(data) ? data : null
+    };
+  }
+  /* plan-decode:end */
+
+  if (typeof document === 'undefined') return;
+
+  var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.voiai.app';
+
+  var STRINGS = {
+    en: {
+      plan: 'Travel plan', day: 'Day {n}', stops: '{n} stops', oneStop: '1 stop', minutes: '{n} min',
+      openApp: 'Open in VoiAI', install: 'Install VoiAI', maps: 'Open in Google Maps',
+      hint: 'Have VoiAI? Open the plan there to save it and get directions. No app yet? Install it free from Google Play.',
+      emptyTitle: 'This link holds no plan.',
+      emptyBody: 'It may have been cut short when it was copied. Ask for the link again, or plan your own day with VoiAI.',
+      privacy: 'The plan is read only in your browser, from the link itself. It is not sent to any server.',
+      cat: { food: 'Food', cafe: 'Café', museum: 'Museum', park: 'Park', shopping: 'Shopping', entertainment: 'Entertainment', other: 'Place' }
+    },
+    ro: {
+      plan: 'Plan de călătorie', day: 'Ziua {n}', stops: '{n} opriri', oneStop: '1 oprire', minutes: '{n} min',
+      openApp: 'Deschide în VoiAI', install: 'Instalează VoiAI', maps: 'Deschide în Google Maps',
+      hint: 'Ai VoiAI? Deschide planul în aplicație ca să-l salvezi și să ai traseul. Nu ai aplicația? Instaleaz-o gratuit din Google Play.',
+      emptyTitle: 'Linkul nu conține un plan.',
+      emptyBody: 'Poate s-a tăiat când a fost copiat. Cere linkul din nou sau fă-ți propriul plan cu VoiAI.',
+      privacy: 'Planul e citit doar în browserul tău, din link. Nu e trimis niciunui server.',
+      cat: { food: 'Mâncare', cafe: 'Cafenea', museum: 'Muzeu', park: 'Parc', shopping: 'Cumpărături', entertainment: 'Distracție', other: 'Loc' }
+    },
+    fr: {
+      plan: 'Plan de voyage', day: 'Jour {n}', stops: '{n} étapes', oneStop: '1 étape', minutes: '{n} min',
+      openApp: 'Ouvrir dans VoiAI', install: 'Installer VoiAI', maps: 'Ouvrir dans Google Maps',
+      hint: 'Vous avez VoiAI ? Ouvrez-y le plan pour l’enregistrer et avoir l’itinéraire. Pas encore l’app ? Installez-la gratuitement depuis Google Play.',
+      emptyTitle: 'Ce lien ne contient aucun plan.',
+      emptyBody: 'Il a peut-être été coupé lors de la copie. Redemandez le lien ou préparez votre propre journée avec VoiAI.',
+      privacy: 'Le plan est lu uniquement dans votre navigateur, à partir du lien. Il n’est envoyé à aucun serveur.',
+      cat: { food: 'Restaurant', cafe: 'Café', museum: 'Musée', park: 'Parc', shopping: 'Shopping', entertainment: 'Loisirs', other: 'Lieu' }
+    },
+    de: {
+      plan: 'Reiseplan', day: 'Tag {n}', stops: '{n} Stopps', oneStop: '1 Stopp', minutes: '{n} Min.',
+      openApp: 'In VoiAI öffnen', install: 'VoiAI installieren', maps: 'In Google Maps öffnen',
+      hint: 'Du hast VoiAI? Öffne den Plan dort, um ihn zu speichern und die Route zu sehen. Noch keine App? Installiere sie kostenlos bei Google Play.',
+      emptyTitle: 'Dieser Link enthält keinen Plan.',
+      emptyBody: 'Vielleicht wurde er beim Kopieren abgeschnitten. Bitte um den Link noch einmal oder plane deinen eigenen Tag mit VoiAI.',
+      privacy: 'Der Plan wird nur in deinem Browser aus dem Link gelesen. Er wird an keinen Server gesendet.',
+      cat: { food: 'Essen', cafe: 'Café', museum: 'Museum', park: 'Park', shopping: 'Einkaufen', entertainment: 'Unterhaltung', other: 'Ort' }
+    }
+  };
+  var CATEGORY_EMOJI = { food: '🍽️', cafe: '☕', museum: '🏛️', park: '🌳', shopping: '🛍️', entertainment: '🎭', other: '📍' };
+
+  function pickLanguage() {
+    var list = [];
+    try { list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]) || []; } catch (e) { list = []; }
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').slice(0, 2).toLowerCase();
+      if (STRINGS.hasOwnProperty(code)) return code;
+    }
+    return 'en';
+  }
+
+  var lang = pickLanguage();
+  var S = STRINGS[lang];
+  function fill(text, n) { return text.replace('{n}', String(n)); }
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function located(c) {
+    return c && Number.isFinite(c.latitude) && Number.isFinite(c.longitude) && !(c.latitude === 0 && c.longitude === 0);
+  }
+  // Google Maps search URL from coordinates (and the place id when there is one), or from the name.
+  function mapsUrl(place, city) {
+    var params = new URLSearchParams();
+    params.set('api', '1');
+    if (located(place.coordinates)) params.set('query', place.coordinates.latitude.toFixed(5) + ',' + place.coordinates.longitude.toFixed(5));
+    else params.set('query', city ? place.name + ', ' + city : place.name);
+    if (place.googlePlaceId && PLACE_ID.test(place.googlePlaceId)) params.set('query_place_id', place.googlePlaceId);
+    return 'https://www.google.com/maps/search/?' + params.toString();
+  }
+  // voiai://plan?v=1&d=... (the app's own import link). On Android, an intent:// link opens the app
+  // when it is installed and falls back to Google Play when it is not. `data` is strictly base64url.
+  function appUrl(data) {
+    var isAndroid = /Android/i.test(navigator.userAgent || '');
+    if (isAndroid) {
+      return 'intent://plan?v=1&d=' + data + '#Intent;scheme=voiai;package=com.voiai.app;S.browser_fallback_url=' + encodeURIComponent(PLAY_URL) + ';end';
+    }
+    return 'voiai://plan?v=1&d=' + data;
+  }
+  function formatDate(iso) {
+    var parts = iso.split('-').map(Number);
+    var date = new Date(parts[0], parts[1] - 1, parts[2], 12);
+    if (isNaN(date.getTime()) || date.getMonth() !== parts[1] - 1) return null;
+    try { return new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date); } catch (e) { return iso; }
+  }
+
+  function render() {
+    document.documentElement.lang = lang;
+    var result = decodePlanFragment(location.hash);
+    var plan = result.plan;
+    var titleEl = document.getElementById('title');
+    var metaEl = document.getElementById('meta');
+    var openEl = document.getElementById('open-app');
+    var section = document.getElementById('plan');
+    var empty = document.getElementById('empty');
+    section.textContent = '';
+    document.getElementById('install').textContent = S.install;
+    document.getElementById('privacy').textContent = S.privacy;
+    document.getElementById('hint').textContent = S.hint;
+    openEl.textContent = S.openApp;
+
+    if (!plan) {
+      titleEl.textContent = S.plan;
+      metaEl.textContent = '';
+      openEl.hidden = true;
+      openEl.removeAttribute('href');
+      empty.hidden = false;
+      document.getElementById('empty-title').textContent = S.emptyTitle;
+      document.getElementById('empty-body').textContent = S.emptyBody;
+      document.title = 'VoiAI';
+      return;
+    }
+    empty.hidden = true;
+    var title = (plan.title && plan.title.trim()) || S.plan;
+    titleEl.textContent = title;
+    document.title = title + ' · VoiAI';
+    var metaParts = [];
+    if (plan.city && plan.city.trim()) metaParts.push(plan.city.trim());
+    if (plan.date) { var shown = formatDate(plan.date); if (shown) metaParts.push(shown); }
+    metaParts.push(plan.items.length === 1 ? S.oneStop : fill(S.stops, plan.items.length));
+    metaEl.textContent = metaParts.join(' · ');
+
+    if (result.data) { openEl.href = appUrl(result.data); openEl.hidden = false; }
+    else { openEl.hidden = true; openEl.removeAttribute('href'); }
+
+    var days = [];
+    plan.items.forEach(function (item) { var d = item.day || 1; if (days.indexOf(d) < 0) days.push(d); });
+    days.sort(function (a, b) { return a - b; });
+    days.forEach(function (day) {
+      if (days.length > 1) section.appendChild(el('h2', null, fill(S.day, day)));
+      var list = el('ol');
+      plan.items.filter(function (item) { return (item.day || 1) === day; }).forEach(function (item) {
+        var li = el('li', 'stop');
+        li.appendChild(el('div', 'time', item.time));
+        var body = el('div', 'body');
+        body.appendChild(el('p', 'name', item.place.name));
+        var cat = item.place.category;
+        body.appendChild(el('span', 'cat', CATEGORY_EMOJI[cat] + ' ' + S.cat[cat] + ' · ' + fill(S.minutes, item.duration)));
+        if (item.activity) body.appendChild(el('p', 'activity', item.activity));
+        var link = el('a', 'maps', S.maps + ' ↗');
+        link.href = mapsUrl(item.place, plan.city);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        body.appendChild(link);
+        li.appendChild(body);
+        list.appendChild(li);
+      });
+      section.appendChild(list);
+    });
+  }
+
+  render();
+  window.addEventListener('hashchange', render);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0C0E14">
+<meta property="og:title" content="Plan together in VoiAI">
+<meta property="og:description" content="A friend invited you to a shared travel plan. Open it in VoiAI.">
+<title>VoiAI · Plan together</title>
+<!--
+  An invite to a plan made together in VoiAI ("Planifică împreună"), for friends opening it from any chat app.
+  The link is built by src/utils/sharedPlan.mjs (buildSharedPlanWebLink): <base>/j/#c=<12 letters/digits> (older links used ?c=).
+  #c= stays in the browser; ?c= (older links) also works.
+  The page opens the app with voiai://plan-comun?c=CODE (SHARED_PLAN_PREFIX; tests/sharedPlanPage.test.mjs
+  keeps the two in step), and shows the code to type in the app after installing it.
+  No trackers, no external scripts, fonts or images. The code is checked against the pattern before it is
+  used anywhere and only ever written with textContent.
+-->
+<style>
+  :root { --bg: #0C0E14; --surface: #151824; --surface2: #1B1F2E; --text: #F0EDE8; --muted: #A9A49C; --gold: #D4A843; --gold-ink: #1A1404; --line: #262A3D; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+  main { max-width: 520px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 8px; color: var(--gold); font-weight: 700; letter-spacing: .02em; font-size: 15px; margin-bottom: 18px; }
+  .brand .dot { width: 26px; height: 26px; border-radius: 8px; background: var(--gold); color: var(--gold-ink); display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 15px; margin: 0; overflow-wrap: anywhere; }
+  .code-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 16px; margin: 22px 0 14px; text-align: center; }
+  .code-label { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+  .code { font: 700 32px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .12em; color: var(--gold); margin: 0 0 12px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 16px; border-radius: 14px; font: inherit; font-weight: 700; font-size: 16px; text-decoration: none; text-align: center; cursor: pointer; border: 0; }
+  .btn.primary { background: var(--gold); color: var(--gold-ink); }
+  .btn.secondary { border: 1px solid var(--gold); color: var(--gold); background: transparent; }
+  .actions { display: grid; gap: 10px; margin: 0 0 8px; }
+  .copied { color: var(--gold); font-size: 13px; min-height: 20px; margin: 8px 0 0; }
+  h2 { font-size: 17px; color: var(--gold); margin: 26px 0 10px; }
+  ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: step; }
+  ol.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 12px 54px; position: relative; overflow-wrap: anywhere; }
+  ol.steps li::before { content: counter(step); position: absolute; left: 14px; top: 11px; width: 28px; height: 28px; border-radius: 14px; background: var(--surface2); color: var(--gold); font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+  .empty { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-top: 18px; }
+  .empty p { margin: 0 0 6px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 32px; text-align: center; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="dot" aria-hidden="true">V</span><span>VoiAI</span></div>
+  <header>
+    <h1 id="title"></h1>
+    <p class="meta" id="meta"></p>
+  </header>
+  <section id="invite" hidden>
+    <div class="code-card">
+      <p class="code-label" id="code-label"></p>
+      <p class="code" id="code" aria-live="polite"></p>
+      <button type="button" class="btn secondary" id="copy"></button>
+      <p class="copied" id="copied" role="status"></p>
+    </div>
+    <div class="actions">
+      <a class="btn primary" id="open-app"></a>
+      <a class="btn secondary" id="install" href="https://play.google.com/store/apps/details?id=com.voiai.app" rel="noopener noreferrer"></a>
+    </div>
+    <h2 id="steps-title"></h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+  <div id="empty" class="empty" hidden><p id="empty-title"></p><p class="meta" id="empty-body"></p></div>
+  <footer id="privacy"></footer>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  /* invite-code:start */
+  // Mirrors src/utils/sharedPlan.mjs: SHARED_PLAN_PREFIX and the 12-character code.
+  var APP_PREFIX = 'voiai://plan-comun';
+  var CODE_RE = /^[A-Za-z0-9]{12}$/;
+  // The code from "?c=CODE" (or "#c=CODE"), or null.
+  function readInviteCode(search, hash) {
+    var sources = [String(search == null ? '' : search), String(hash == null ? '' : hash)];
+    for (var i = 0; i < sources.length; i++) {
+      var text = sources[i].replace(/^[?#]/, '');
+      if (!text || text.length > 500) continue;
+      var code = new URLSearchParams(text).get('c');
+      if (code && CODE_RE.test(code)) return code;
+    }
+    return null;
+  }
+  /* invite-code:end */
+
+  if (typeof document === 'undefined') return;
+
+  var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.voiai.app';
+
+  var STRINGS = {
+    en: {
+      title: 'Plan together in VoiAI',
+      meta: 'A friend invited you to their travel plan. What anyone changes, everyone sees.',
+      codeLabel: 'Your invite code', copy: 'Copy the code', copied: 'Copied.', copyFailed: 'Select the code and copy it.',
+      openApp: 'Open in VoiAI', install: 'Install VoiAI', stepsTitle: 'No app yet?',
+      steps: ['Install VoiAI from Google Play.', 'Open it and sign in (free).', 'In Plan, tap “Got a code from a friend?” (or Send → “Got a code from a friend?”) and type the code above.'],
+      emptyTitle: 'This link holds no invite code.',
+      emptyBody: 'It may have been cut short when it was copied. Ask your friend to send the invite again.',
+      privacy: 'This page has no trackers, cookies or ads. The invite code is only used to open VoiAI.'
+    },
+    ro: {
+      title: 'Planifică împreună în VoiAI',
+      meta: 'Un prieten te-a invitat în planul lui de călătorie. Ce schimbă cineva, văd toți.',
+      codeLabel: 'Codul invitației', copy: 'Copiază codul', copied: 'Copiat.', copyFailed: 'Selectează codul și copiază-l.',
+      openApp: 'Deschide în VoiAI', install: 'Instalează VoiAI', stepsTitle: 'Nu ai aplicația?',
+      steps: ['Instalează VoiAI din Google Play.', 'Deschide aplicația și intră în cont (gratuit).', 'În Plan, apasă „Ai un cod de la un prieten?” (sau Trimite → „Ai un cod de la un prieten?”) și scrie codul de mai sus.'],
+      emptyTitle: 'Linkul nu conține un cod de invitație.',
+      emptyBody: 'Poate s-a tăiat când a fost copiat. Roagă-ți prietenul să trimită invitația din nou.',
+      privacy: 'Pagina nu are trackere, cookie-uri sau reclame. Codul invitației e folosit doar ca să deschidă VoiAI.'
+    },
+    fr: {
+      title: 'Planifie à plusieurs dans VoiAI',
+      meta: 'Un ami t’invite dans son plan de voyage. Ce que l’un change, tout le monde le voit.',
+      codeLabel: 'Ton code d’invitation', copy: 'Copier le code', copied: 'Copié.', copyFailed: 'Sélectionne le code et copie-le.',
+      openApp: 'Ouvrir dans VoiAI', install: 'Installer VoiAI', stepsTitle: 'Pas encore l’app ?',
+      steps: ['Installe VoiAI depuis Google Play.', 'Ouvre-la et connecte-toi (gratuit).', 'Dans Plan, touche « Tu as un code d’un ami ? » (ou Envoyer → « Tu as un code d’un ami ? ») et tape le code ci-dessus.'],
+      emptyTitle: 'Ce lien ne contient aucun code d’invitation.',
+      emptyBody: 'Il a peut-être été coupé lors de la copie. Demande à ton ami de renvoyer l’invitation.',
+      privacy: 'Cette page n’a ni traceur, ni cookie, ni pub. Le code d’invitation sert seulement à ouvrir VoiAI.'
+    },
+    de: {
+      title: 'Gemeinsam planen in VoiAI',
+      meta: 'Ein Freund hat dich zu seinem Reiseplan eingeladen. Was einer ändert, sehen alle.',
+      codeLabel: 'Dein Einladungscode', copy: 'Code kopieren', copied: 'Kopiert.', copyFailed: 'Markiere den Code und kopiere ihn.',
+      openApp: 'In VoiAI öffnen', install: 'VoiAI installieren', stepsTitle: 'Noch keine App?',
+      steps: ['Installiere VoiAI bei Google Play.', 'Öffne die App und melde dich an (kostenlos).', 'Tippe in Plan auf „Hast du einen Code von einem Freund?“ (oder Senden → „Hast du einen Code von einem Freund?“) und gib den Code oben ein.'],
+      emptyTitle: 'Dieser Link enthält keinen Einladungscode.',
+      emptyBody: 'Vielleicht wurde er beim Kopieren abgeschnitten. Bitte deinen Freund, die Einladung noch einmal zu senden.',
+      privacy: 'Diese Seite hat keine Tracker, Cookies oder Werbung. Der Einladungscode dient nur dazu, VoiAI zu öffnen.'
+    }
+  };
+
+  function pickLanguage() {
+    var list = [];
+    try { list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]) || []; } catch (e) { list = []; }
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').slice(0, 2).toLowerCase();
+      if (STRINGS.hasOwnProperty(code)) return code;
+    }
+    return 'en';
+  }
+
+  var lang = pickLanguage();
+  var S = STRINGS[lang];
+  function byId(id) { return document.getElementById(id); }
+
+  // voiai://plan-comun?c=CODE. On Android an intent:// link opens the app when it is installed and goes to
+  // Google Play when it is not. `code` has passed CODE_RE.
+  function appUrl(code) {
+    if (/Android/i.test(navigator.userAgent || '')) {
+      return 'intent://plan-comun?c=' + code + '#Intent;scheme=voiai;package=com.voiai.app;S.browser_fallback_url=' + encodeURIComponent(PLAY_URL) + ';end';
+    }
+    return APP_PREFIX + '?c=' + code;
+  }
+
+  function copyCode(code) {
+    var status = byId('copied');
+    function done(ok) { status.textContent = ok ? S.copied : S.copyFailed; }
+    function fallback() {
+      // In-app browsers (WhatsApp, Messenger) often have no async clipboard: select the code instead.
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(byId('code'));
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        done(document.execCommand && document.execCommand('copy'));
+      } catch (e) { done(false); }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () { done(true); }, fallback);
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    fallback();
+  }
+
+  function render() {
+    document.documentElement.lang = lang;
+    byId('title').textContent = S.title;
+    byId('privacy').textContent = S.privacy;
+    var code = readInviteCode(location.search, location.hash);
+    var invite = byId('invite');
+    var empty = byId('empty');
+    if (!code) {
+      byId('meta').textContent = '';
+      invite.hidden = true;
+      empty.hidden = false;
+      byId('empty-title').textContent = S.emptyTitle;
+      byId('empty-body').textContent = S.emptyBody;
+      return;
+    }
+    empty.hidden = true;
+    invite.hidden = false;
+    byId('meta').textContent = S.meta;
+    byId('code-label').textContent = S.codeLabel;
+    byId('code').textContent = code;
+    var copy = byId('copy');
+    copy.textContent = S.copy;
+    copy.onclick = function () { copyCode(code); };
+    var open = byId('open-app');
+    open.textContent = S.openApp;
+    open.href = appUrl(code);
+    byId('install').textContent = S.install;
+    byId('steps-title').textContent = S.stepsTitle;
+    var list = byId('steps');
+    list.textContent = '';
+    S.steps.forEach(function (step) {
+      var li = document.createElement('li');
+      li.textContent = step;
+      list.appendChild(li);
+    });
+  }
+
+  render();
+  window.addEventListener('hashchange', render);
+
+  // Opened from a chat: try the app once (plain voiai:// link, which does nothing when the app is missing, so
+  // the code stays on screen; the button's intent:// link is the one that falls back to Google Play).
+  var first = readInviteCode(location.search, location.hash);
+  if (first) {
+    var tried = false;
+    try { tried = sessionStorage.getItem('voiai-tried') === first; sessionStorage.setItem('voiai-tried', first); } catch (e) { tried = false; }
+    if (!tried) setTimeout(function () { try { location.href = APP_PREFIX + '?c=' + first; } catch (e) { /* stay on the page */ } }, 400);
+  }
+})();
+</script>
+</body>
+</html>

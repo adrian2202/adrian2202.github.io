@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VoiAI · Politica de confidențialitate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Politica de confidențialitate VoiAI</h1>
+<p class="meta">Ultima actualizare: [DATA PUBLICĂRII] · Aplicația: VoiAI (com.voiai.app)</p>
+
+<div class="note">
+<p><strong>Pe scurt.</strong> Jurnalul, pozele și planurile stau pe telefonul tău. Cu un cont, jurnalul (fără poze) se sincronizează privat. Locația e folosită doar când aplicația e deschisă, ca să găsim locuri și vremea; în jurnal păstrăm doar coordonatele orașului. Întrebările pentru Vio AI pleacă la serviciul AI doar după ce îți dai acordul. Nu vindem date și nu folosim reclame.</p>
+</div>
+
+<h2>1. Cine răspunde de date</h2>
+<p>Operatorul datelor este <strong>[NUMELE OPERATORULUI / FIRMEI]</strong>, [ADRESA], e-mail: <strong>[E-MAIL CONTACT]</strong>. Pentru orice întrebare sau cerere privind datele tale, scrie la această adresă.</p>
+
+<h2>2. Ce date folosim și de ce</h2>
+<div class="wrap"><table>
+<tr><th>Date</th><th>Când</th><th>De ce</th><th>Unde ajung</th></tr>
+<tr><td>Locația (precisă sau aproximativă)</td><td>Doar cu aplicația deschisă și cu permisiunea ta</td><td>Locuri din jur, vremea, distanțe, orașul curent, întrebarea „ai ajuns într-o țară nouă”</td><td>Coordonatele sunt trimise la furnizorii de hărți și vreme de mai jos, fără numele tău și, unde se poate, rotunjite (vezi secțiunea 3). Poziția ta exactă nu este stocată pe serverul VoiAI; locația salvată este cea din jurnal și din planurile comune (rândurile de mai jos).</td></tr>
+<tr><td>Cont: e-mail și parola (criptată)</td><td>Doar dacă îți faci cont</td><td>Autentificare, sincronizare, Vio AI</td><td>Supabase (serverul VoiAI)</td></tr>
+<tr><td>Conectare cu Google: e-mailul, numele și linkul spre poza contului Google (fără parolă)</td><td>Doar dacă alegi „Continuă cu Google”</td><td>Autentificare</td><td>Google, apoi Supabase (serverul VoiAI). Nu primim acces la alte date din contul tău Google.</td></tr>
+<tr><td>Jurnalul: țări, regiuni, orașe, date, notițe și coordonatele orașului, rotunjite la aproximativ 1 km (și pentru vizitele adăugate cu „locația mea”, se salvează orașul, nu punctul exact). Aceasta este o locație aproximativă stocată.</td><td>Pe telefon mereu; în cloud doar cu cont</td><td>Jurnalul tău, harta și statisticile</td><td>Telefonul tău; Supabase, privat (doar tu îl poți citi)</td></tr>
+<tr><td>Conversațiile cu Vio</td><td>Când vorbești cu Vio</td><td>Istoricul conversațiilor tale</td><td>Doar pe telefon. Se șterg de pe telefon la ștergerea contului.</td></tr>
+<tr><td>Pozele din jurnal</td><td>Când adaugi o poză</td><td>Amintirile tale</td><td>Doar pe telefon. Nu se sincronizează.</td></tr>
+<tr><td>Poza de profil</td><td>Doar dacă alegi una, din galerie sau cu camera</td><td>Afișarea ei în Profil</td><td>Doar pe telefon. Nu se sincronizează și se șterge la ștergerea contului.</td></tr>
+<tr><td>Întrebările pentru Vio AI și ultimele mesaje; opțional orașul, vremea, planul și locurile din jur; pentru plan: locurile propuse și preferințele; pentru „Citește cu Vio”: linkul sau textul</td><td>Doar cu cont și după acordul tău explicit</td><td>Răspunsurile și planurile generate de AI. Pentru locurile din jur Vio primește doar distanțe aproximative (de exemplu „sub 500 m”), nu coordonatele tale.</td><td>Supabase, apoi Anthropic (Claude). Vezi secțiunea 4.</td></tr>
+<tr><td>Planurile comune: opririle (nume, ore, coordonatele locurilor, activități). Locuri salvate, nu poziția ta.</td><td>Doar dacă pornești sau intri într-un plan comun</td><td>Planificarea împreună cu prietenii</td><td>Supabase, vizibile doar membrilor planului</td></tr>
+<tr><td>Rapoarte despre răspunsuri AI: răspunsul raportat și întrebarea care l-a produs</td><td>Doar când apeși „Raportează”</td><td>Siguranța conținutului generat de AI</td><td>Supabase, accesibile doar operatorului</td></tr>
+<tr><td>Rapoarte tehnice de eroare: mesajul erorii și locul din cod unde a apărut, numele ecranului, versiunea aplicației, platforma (Android/iOS) și versiunea sistemului. Fără conținutul jurnalului sau al conversațiilor, fără locație; adresele de e-mail, parametrii din linkuri (de exemplu coduri de acces), numerele lungi și coordonatele sunt șterse din text pe telefon, înainte de trimitere.</td><td>Automat, când aplicația întâmpină o eroare</td><td>Găsirea și repararea erorilor</td><td>Supabase, accesibile doar operatorului. Legate de cont dacă ești autentificat; la ștergerea contului legătura se șterge.</td></tr>
+<tr><td>Jurnale tehnice ale serverului: adresa IP, data și ora, tipul cererii (de exemplu conectare, resetare parolă, apel la o funcție)</td><td>La conectare și la fiecare cerere către server</td><td>Securitate, depanare, protecție împotriva abuzului</td><td>Supabase (jurnalele de autentificare și ale funcțiilor)</td></tr>
+<tr><td>Actualizări ale aplicației: versiunea aplicației și a platformei, un identificator tehnic al instalării</td><td>La pornirea aplicației</td><td>Primirea remedierilor fără reinstalare</td><td>Expo (EAS Update)</td></tr>
+<tr><td>Contoare de utilizare: câte întrebări AI și câte căutări de locuri Google pe zi</td><td>Cu cont</td><td>Limite zilnice și protecție împotriva abuzului</td><td>Supabase</td></tr>
+<tr><td>Abonament: starea abonamentului și data expirării</td><td>Doar dacă te abonezi</td><td>Acces la VoiAI Plus</td><td>Google Play, RevenueCat (identificat prin ID-ul tehnic al contului, nu prin e-mail), Supabase. Datele cardului le vede doar Google.</td></tr>
+</table></div>
+
+<h2>3. Furnizori care primesc date</h2>
+<ul>
+<li><strong>Supabase</strong>: găzduirea contului, a jurnalului sincronizat și a funcțiilor server, inclusiv jurnalele tehnice (cu adresa IP). Căutările de locuri Google trec prin serverul VoiAI, cu coordonatele lor. Regiune: <strong>[REGIUNEA PROIECTULUI SUPABASE, de ex. UE (Frankfurt)]</strong>.</li>
+<li><strong>[FURNIZORUL DE E-MAIL, de ex. Resend / Brevo]</strong>: trimite e-mailurile de confirmare a contului și de resetare a parolei (primește adresa ta de e-mail).</li>
+<li><strong>Expo (EAS Update)</strong> (SUA): livrează actualizările aplicației; vede adresa IP, versiunea aplicației și a platformei.</li>
+<li><strong>Anthropic</strong> (SUA): modelul Claude care scrie răspunsurile lui Vio AI. Conform termenilor comerciali Anthropic, datele trimise prin API nu sunt folosite pentru antrenarea modelelor și sunt păstrate o perioadă limitată ([PERIOADA DE PĂSTRARE CONFORM TERMENILOR ACTUALI ANTHROPIC]).</li>
+<li><strong>Google</strong> (Places, Maps, Directions, Routes): locuri, hărți și trasee, pe baza coordonatelor sau a orașului. Pentru trasee coordonatele sunt precise.</li>
+<li><strong>OpenStreetMap</strong> (Nominatim, routing.openstreetmap.de): căutarea orașelor și a locurilor, orașul din coordonate (primește poziția rotunjită la aproximativ 1 km), locuri din jur (zona din jurul poziției rotunjite la aproximativ 100 m), trasee pe jos (cu coordonate precise).</li>
+<li><strong>Open-Meteo</strong>: vremea, pentru poziția rotunjită la aproximativ 1 km.</li>
+<li><strong>Wikipedia / Wikidata</strong>: obiectivele principale ale unui oraș, căutate după coordonate aproximative (rotunjite la aproximativ 100 m).</li>
+<li><strong>Foursquare</strong> (doar în versiunile de dezvoltare): locuri din jur.</li>
+<li><strong>Google Play și RevenueCat</strong>: plata și verificarea abonamentului.</li>
+</ul>
+<p>Furnizorii pe care telefonul îi contactează direct (Google, OpenStreetMap, Open-Meteo, Wikipedia, Expo) văd și adresa IP a telefonului, ca orice site.</p>
+<p>Când „Citește cu Vio” deschide un link, serverul VoiAI descarcă acea pagină publică; site-ul respectiv vede o cerere de la serverul VoiAI, nu de la telefonul tău.</p>
+
+<h2>4. Vio AI</h2>
+<p>Înainte de prima întrebare îți arătăm ce trimitem și îți cerem acordul. Fără acord, Vio îți răspunde doar din datele de pe telefon. Îți poți retrage acordul oricând din <em>Profil → Acord pentru Vio AI</em>. Răspunsurile sunt generate automat și pot conține greșeli; verifică programul, prețurile și siguranța locurilor. Poți raporta orice răspuns din conversație.</p>
+
+<h2>5. Temeiul legal (GDPR)</h2>
+<ul>
+<li><strong>Executarea contractului</strong> (art. 6(1)(b)): contul, sincronizarea, planurile comune, abonamentul.</li>
+<li><strong>Consimțământ</strong> (art. 6(1)(a)): locația și trimiterea întrebărilor către serviciul AI. Îl poți retrage oricând.</li>
+<li><strong>Interes legitim</strong> (art. 6(1)(f)): limitele de utilizare, protecția împotriva abuzului, analiza rapoartelor despre conținutul AI și rapoartele tehnice de eroare.</li>
+<li><strong>Obligație legală</strong> (art. 6(1)(c)): evidențele fiscale ale plăților, unde e cazul.</li>
+</ul>
+
+<h2>6. Transferuri în afara UE</h2>
+<p>Anthropic, Expo, RevenueCat și unii furnizori de hărți sunt în SUA; întrebările pentru Vio AI sunt procesate de Anthropic în SUA. Transferurile se fac pe baza Clauzelor contractuale standard ale Comisiei Europene sau a Cadrului UE–SUA privind protecția datelor, după caz.</p>
+
+<h2>7. Cât timp păstrăm datele</h2>
+<ul>
+<li>Contul și jurnalul din cloud: până ștergi contul.</li>
+<li>O vizită ștearsă din jurnal: notițele, coordonatele și numele locului se șterg imediat de pe server; rămâne doar un marcaj tehnic (fără conținut), ca celelalte telefoane ale tale să afle de ștergere, și el se șterge definitiv după 30 de zile.</li>
+<li>Contoarele zilnice de utilizare: 60 de zile.</li>
+<li>Rapoartele despre răspunsurile AI: 180 de zile.</li>
+<li>Rapoartele tehnice de eroare: 90 de zile.</li>
+<li>Planurile comune: până le închide cel care le-a creat sau până se șterge contul lui, dar cel mult 30 de zile după data planului; un plan fără dată, la 30 de zile după ultima modificare.</li>
+<li>Ștergerile automate de mai sus rulează zilnic. La ștergerea contului se șterg imediat și contul, jurnalul din cloud, contoarele, rapoartele despre AI, abonamentul salvat la noi și clientul de la RevenueCat.</li>
+<li>Jurnalele tehnice ale serverului (Supabase) și ale furnizorului de e-mail: după perioada de păstrare a acestor furnizori ([PERIOADA, conform planului Supabase și furnizorului de e-mail]).</li>
+<li>Datele de pe telefon: până le ștergi tu sau dezinstalezi aplicația. La ștergerea contului, conversațiile cu Vio și acordul pentru AI se șterg și de pe telefon; jurnalul local rămâne până îl ștergi.</li>
+</ul>
+
+<h2>8. Drepturile tale</h2>
+<p>Ai dreptul de acces, rectificare, ștergere, restricționare, portabilitate și opoziție, precum și dreptul de a-ți retrage consimțământul. Din aplicație poți exporta datele de pe telefon, inclusiv conversațiile cu Vio, ca fișier (<em>Profil → Exportă datele</em>); datele de pe server (e-mailul, abonamentul, rapoartele despre AI, contoarele) ți le trimitem la cerere, pe e-mail și îți poți șterge contul (<em>Profil → Șterge contul</em>). Fără aplicație, folosește <a href="account-deletion.html">pagina de ștergere a contului</a> sau scrie-ne la [E-MAIL CONTACT]. Ai dreptul să depui o plângere la ANSPDCP (dataprotection.ro).</p>
+
+<h2>9. Securitate</h2>
+<p>Conexiunile sunt criptate (HTTPS). Pe server, fiecare utilizator își poate citi doar propriile date (Row Level Security). Cheile serviciilor AI și de hărți sunt păstrate doar pe server. Datele aplicației nu sunt incluse în backup-ul automat Android.</p>
+
+<h2>10. Copii</h2>
+<p>VoiAI este pentru persoane de cel puțin 16 ani. Nu se adresează copiilor sub 16 ani și nu colectează cu bună știință date de la ei; dacă afli că un copil sub 16 ani și-a făcut cont, scrie-ne și îl ștergem.</p>
+
+<h2>11. Fără reclame, fără vânzare de date</h2>
+<p>Nu folosim reclame, nu facem profilare publicitară și nu vindem date personale.</p>
+
+<h2>12. Modificări</h2>
+<p>Dacă schimbăm această politică, actualizăm data de sus și te anunțăm în aplicație când schimbarea e importantă.</p>
+
+<h2 lang="en">English summary</h2>
+<p lang="en">VoiAI keeps the journal, photos and plans on your phone. With an account, the journal (without photos) syncs privately to Supabase. Location is used only while the app is open, to find places, weather and routes, and is sent without your name to Google, OpenStreetMap, Open-Meteo and Wikipedia (rounded to about 1 km for weather and the city lookup, about 100 m for nearby searches and Wikipedia). The journal stores only the city's coordinates, rounded to about 1 km. Questions to Vio AI are sent to Supabase and then to Anthropic (Claude) only after your explicit consent, which you can withdraw in Profile. Under Anthropic's commercial terms, API data is not used for model training. Shared plans are visible to their members only. AI answer reports are stored for safety review. Technical error reports (error message and stack, screen name, app version, platform and system version; no journal or chat content, no location) are kept for 90 days to fix bugs. Deleted journal entries are blanked at once and removed after 30 days; usage counters are kept 60 days, AI reports 180 days, shared plans until 30 days after their date. Vio chats stay on your phone and are wiped with your account. If you sign in with Google, Supabase receives your Google e-mail, name and profile picture link. Supabase keeps server logs (with IP addresses), Expo delivers app updates, and an e-mail provider sends account e-mails. Subscriptions are handled by Google Play and RevenueCat; the RevenueCat customer is deleted with your account. VoiAI is for people aged 16 and over. No ads, no sale of data. You can export your data and delete your account in the app or via the <a href="account-deletion.html">account deletion page</a>. Contact: [CONTACT E-MAIL].</p>
+<h2 lang="fr">Résumé en français</h2>
+<p lang="fr">VoiAI garde le journal, les photos et les plans sur ton téléphone. Avec un compte, le journal (sans les photos) est synchronisé de façon privée sur Supabase. La localisation n'est utilisée que lorsque l'appli est ouverte, pour trouver des lieux, la météo et des itinéraires, et elle est envoyée sans ton nom à Google, OpenStreetMap, Open-Meteo et Wikipédia (arrondie à environ 1 km pour la météo et la ville, environ 100 m pour les lieux proches et Wikipédia). Le journal ne garde que les coordonnées de la ville, arrondies à environ 1 km. Les questions à Vio AI sont envoyées à Supabase puis à Anthropic (Claude) uniquement après ton consentement explicite, que tu peux retirer dans le Profil. Selon les conditions commerciales d'Anthropic, les données de l'API ne servent pas à entraîner les modèles. Les plans communs ne sont visibles que par leurs membres. Les signalements de réponses IA sont conservés pour vérification. Les rapports d'erreur techniques (message et pile de l'erreur, nom de l'écran, version de l'appli, plateforme et version du système ; ni le contenu du journal ou des conversations, ni la localisation) sont conservés 90 jours pour corriger les bugs. Les entrées supprimées du journal sont vidées tout de suite et effacées après 30 jours ; les compteurs d'utilisation sont gardés 60 jours, les signalements IA 180 jours, les plans communs jusqu'à 30 jours après leur date. Les conversations avec Vio restent sur ton téléphone et sont effacées avec ton compte. Supabase garde des journaux serveur (avec l'adresse IP), Expo livre les mises à jour de l'appli et un fournisseur d'e-mail envoie les e-mails du compte. Les abonnements sont gérés par Google Play et RevenueCat ; le client RevenueCat est supprimé avec ton compte. VoiAI est destinée aux personnes de 16 ans et plus. Pas de publicité, pas de vente de données. Tu peux exporter tes données et supprimer ton compte dans l'appli ou via la <a href="account-deletion.html">page de suppression du compte</a>. Contact : [CONTACT E-MAIL].</p>
+
+<h2 lang="de">Zusammenfassung auf Deutsch</h2>
+<p lang="de">VoiAI speichert Tagebuch, Fotos und Pläne auf deinem Handy. Mit einem Konto wird das Tagebuch (ohne Fotos) privat mit Supabase synchronisiert. Der Standort wird nur bei geöffneter App genutzt, um Orte, Wetter und Routen zu finden, und ohne deinen Namen an Google, OpenStreetMap, Open-Meteo und Wikipedia gesendet (für Wetter und Stadtsuche auf etwa 1 km gerundet, für Orte in der Nähe und Wikipedia auf etwa 100 m). Im Tagebuch werden nur die Koordinaten der Stadt gespeichert, auf etwa 1 km gerundet. Fragen an Vio AI gehen erst nach deiner ausdrücklichen Einwilligung, die du im Profil widerrufen kannst, an Supabase und dann an Anthropic (Claude). Nach den kommerziellen Bedingungen von Anthropic werden API-Daten nicht zum Training von Modellen verwendet. Gemeinsame Pläne sehen nur ihre Mitglieder. Meldungen zu KI-Antworten werden zur Sicherheitsprüfung gespeichert. Technische Fehlerberichte (Fehlermeldung und Stacktrace, Name des Bildschirms, App-Version, Plattform und Systemversion; keine Inhalte aus Tagebuch oder Chats, kein Standort) werden 90 Tage aufbewahrt, um Fehler zu beheben. Gelöschte Tagebucheinträge werden sofort geleert und nach 30 Tagen entfernt; Nutzungszähler werden 60 Tage aufbewahrt, KI-Meldungen 180 Tage, gemeinsame Pläne bis 30 Tage nach ihrem Datum. Unterhaltungen mit Vio bleiben auf deinem Handy und werden mit deinem Konto gelöscht. Supabase speichert Serverprotokolle (mit IP-Adresse), Expo liefert App-Updates, und ein E-Mail-Anbieter verschickt die Konto-E-Mails. Abonnements laufen über Google Play und RevenueCat; der RevenueCat-Kunde wird mit deinem Konto gelöscht. VoiAI ist für Personen ab 16 Jahren. Keine Werbung, kein Verkauf von Daten. Du kannst deine Daten exportieren und dein Konto in der App oder über die <a href="account-deletion.html">Seite zur Kontolöschung</a> löschen. Kontakt: [CONTACT E-MAIL].</p>
+</main>
+</body>
+</html>
